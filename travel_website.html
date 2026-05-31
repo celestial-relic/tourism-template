@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel — Visit Tokyo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #09090b;
+    --deep: #111114;
+    --panel: #161619;
+    --border: rgba(255,255,255,0.08);
+    --white: #f4f2ee;
+    --muted: rgba(244,242,238,0.45);
+    --accent: #e05c1a;
+    --accent2: #c8a97e;
+    --glow: rgba(224,92,26,0.25);
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    position: fixed; z-index: 9999; pointer-events: none;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    transition: transform 0.12s ease, width 0.25s ease, height 0.25s ease, opacity 0.25s;
+    mix-blend-mode: normal;
+  }
+  .cursor-ring {
+    position: fixed; z-index: 9998; pointer-events: none;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(224,92,26,0.5);
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    transition: transform 0.35s ease, width 0.35s ease, height 0.35s ease, border-color 0.35s;
+  }
+  body.hovering .cursor { width: 20px; height: 20px; }
+  body.hovering .cursor-ring { width: 56px; height: 56px; border-color: var(--accent); }
+
+  /* ── NOISE OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 72px;
+    background: linear-gradient(to bottom, rgba(9,9,11,0.95), transparent);
+    backdrop-filter: blur(0px);
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(9,9,11,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--white);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: 11px; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-search { font-size: 18px; color: var(--muted); transition: color 0.3s; cursor: none; }
+  .nav-search:hover { color: var(--white); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { width: 24px; height: 1px; background: var(--white); transition: 0.3s; display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; height: 100vh; min-height: 600px;
+    overflow: hidden; display: flex; align-items: flex-end;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: 
+      linear-gradient(to bottom, rgba(9,9,11,0.3) 0%, rgba(9,9,11,0.1) 40%, rgba(9,9,11,0.75) 80%, rgba(9,9,11,1) 100%),
+      linear-gradient(120deg, #1a0a00 0%, #0d1a2e 50%, #0a0a0d 100%);
+    will-change: transform;
+  }
+  .hero-img {
+    position: absolute; inset: 0; width: 100%; height: 120%;
+    object-fit: cover; object-position: center;
+    filter: brightness(0.55) saturate(0.7);
+    will-change: transform;
+    animation: heroZoom 12s ease-out forwards;
+  }
+
+  /* torii gate SVG placeholder – shown when no real image loads */
+  .hero-art {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+
+  @keyframes heroZoom {
+    0%   { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 64px 80px;
+    width: 100%;
+  }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 15vw, 160px);
+    line-height: 0.9; letter-spacing: 2px;
+    color: var(--white);
+    opacity: 0; animation: fadeUp 0.9s 0.9s ease forwards;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-sub {
+    max-width: 360px;
+    font-size: 13px; line-height: 1.8; color: var(--muted);
+    margin-top: 24px;
+    opacity: 0; animation: fadeUp 0.8s 1.2s ease forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-top: 36px;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    opacity: 0; animation: fadeUp 0.8s 1.4s ease forwards;
+    position: relative;
+  }
+  .hero-cta::before {
+    content: ''; position: absolute; bottom: -2px; left: 0;
+    width: 100%; height: 1px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .hero-cta:hover::before { transform: scaleX(1); }
+  .cta-arrow {
+    width: 32px; height: 1px; background: var(--accent);
+    position: relative; transition: width 0.3s;
+  }
+  .cta-arrow::after {
+    content: ''; position: absolute; right: 0; top: -3px;
+    width: 6px; height: 6px;
+    border-top: 1px solid var(--accent); border-right: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+  .hero-cta:hover .cta-arrow { width: 52px; }
+
+  /* Numbered pagination */
+  .hero-pagination {
+    position: absolute; right: 56px; top: 50%; transform: translateY(-50%);
+    z-index: 2; display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+    opacity: 0; animation: fadeIn 1s 1.6s ease forwards;
+  }
+  .page-num {
+    font-size: 11px; letter-spacing: 2px; color: rgba(244,242,238,0.25);
+    transition: color 0.3s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .page-num.active { color: var(--white); font-weight: 500; }
+  .page-num.active::after {
+    content: ''; display: block; width: 32px; height: 1px; background: var(--accent);
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
+    opacity: 0; animation: fadeIn 1s 2s ease forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── REVEAL ANIMATION ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.34s; }
+  .reveal-delay-4 { transition-delay: 0.46s; }
+
+  /* ── DIVIDER ── */
+  .divider-line {
+    height: 1px; background: var(--border);
+    margin: 0 64px;
+  }
+
+  /* ── FEATURES ── */
+  .features {
+    background: var(--deep);
+    padding: 72px 64px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .feature-item {
+    padding: 40px 40px 40px 0;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-item:last-child { border-right: none; padding-right: 0; padding-left: 40px; }
+  .feature-item:nth-child(2) { padding: 40px 40px 40px 40px; }
+  .feature-icon {
+    width: 32px; height: 32px; margin-bottom: 20px;
+    opacity: 0.6;
+  }
+  .feature-text {
+    font-size: 13px; line-height: 1.9; color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .feature-link {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: gap 0.3s;
+  }
+  .feature-link:hover { gap: 16px; }
+  .feature-item::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+  }
+  .feature-item:hover::before { width: 100%; }
+
+  /* ── TOURS SECTION ── */
+  .section-header {
+    text-align: center; padding: 88px 64px 48px;
+  }
+  .section-eyebrow {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px;
+    letter-spacing: 3px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 64px); letter-spacing: 6px;
+    color: var(--white);
+  }
+
+  .tours-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px; padding: 0 64px 88px;
+  }
+  .tour-card {
+    position: relative; overflow: hidden; aspect-ratio: 3/4;
+    background: var(--panel);
+    cursor: none;
+  }
+  .tour-card-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.6s;
+    filter: brightness(0.5) saturate(0.6);
+  }
+  .tour-card:hover .tour-card-bg {
+    transform: scale(1.08);
+    filter: brightness(0.65) saturate(0.8);
+  }
+  /* Tour background gradients */
+  .tour-card:nth-child(1) .tour-card-bg { background: linear-gradient(135deg, #1a1208 0%, #4a2c0a 50%, #0d1a0d 100%); }
+  .tour-card:nth-child(2) .tour-card-bg { background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #2e1a0a 100%); }
+  .tour-card:nth-child(3) .tour-card-bg { background: linear-gradient(135deg, #0a1a1a 0%, #0d2e1a 50%, #1a2e0a 100%); }
+  .tour-card:nth-child(4) .tour-card-bg { background: linear-gradient(135deg, #1a0a0a 0%, #2e0a1a 50%, #0a0a2e 100%); }
+  .tour-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(9,9,11,0.9) 0%, transparent 60%);
+  }
+  .tour-card-content {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 24px 20px;
+    transform: translateY(8px);
+    transition: transform 0.5s ease;
+  }
+  .tour-card:hover .tour-card-content { transform: translateY(0); }
+  .tour-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    color: var(--white); display: block;
+  }
+  .tour-sub {
+    font-size: 10px; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin-top: 4px; display: block;
+  }
+  .tour-tag {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--accent); color: var(--white);
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 10px;
+    opacity: 0; transition: opacity 0.4s 0.2s;
+  }
+  .tour-card:hover .tour-tag { opacity: 1; }
+
+  /* Animated tour card icons */
+  .tour-card-icon {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    opacity: 0.15; transition: opacity 0.5s, transform 0.5s;
+    z-index: 1;
+  }
+  .tour-card:hover .tour-card-icon { opacity: 0.05; transform: translate(-50%,-50%) scale(1.2); }
+
+  /* Paginator dots */
+  .tours-dots {
+    display: flex; gap: 6px; justify-content: center;
+    padding-bottom: 16px;
+  }
+  .dot { width: 24px; height: 2px; background: var(--border); transition: background 0.3s, width 0.3s; cursor: none; }
+  .dot.active { background: var(--accent); width: 40px; }
+
+  /* ── INSPIRE SECTION ── */
+  .inspire {
+    position: relative; min-height: 80vh;
+    display: flex; align-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #050510 0%, #0d0d1a 40%, #0a080d 70%, #120510 100%);
+  }
+  .inspire-stars {
+    position: absolute; inset: 0; z-index: 0;
+    background: 
+      radial-gradient(ellipse at 20% 80%, rgba(120,60,200,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(60,100,200,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 60%, rgba(200,80,40,0.1) 0%, transparent 40%);
+  }
+  /* Animated stars */
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+  /* Mountain silhouette */
+  .inspire-mountain {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 1;
+    pointer-events: none;
+  }
+  .inspire-content {
+    position: relative; z-index: 2;
+    padding: 80px 64px;
+    max-width: 55%;
+  }
+  .inspire-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 9vw, 100px);
+    line-height: 0.92; letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+  .inspire-title em { color: var(--accent); font-style: normal; }
+  .play-btn {
+    display: inline-flex; align-items: center; gap: 14px;
+    text-decoration: none; color: var(--white);
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .play-circle {
+    width: 52px; height: 52px; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s, background 0.3s, transform 0.3s;
+  }
+  .play-btn:hover .play-circle {
+    border-color: var(--accent); background: var(--accent);
+    transform: scale(1.1);
+  }
+  .inspire-desc {
+    font-size: 13px; line-height: 1.9; color: var(--muted);
+    margin-top: 28px; max-width: 380px;
+  }
+
+  /* Video thumbnails */
+  .inspire-videos {
+    position: absolute; right: 64px; bottom: 80px; z-index: 2;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .video-thumb {
+    width: 180px; height: 100px;
+    background: var(--panel); border: 1px solid var(--border);
+    position: relative; overflow: hidden; cursor: none;
+    transition: transform 0.4s, border-color 0.4s;
+  }
+  .video-thumb:hover { transform: scale(1.05); border-color: var(--accent); }
+  .video-thumb-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    filter: brightness(0.5);
+    transition: filter 0.4s;
+  }
+  .video-thumb:hover .video-thumb-bg { filter: brightness(0.7); }
+  .vt1 { background: linear-gradient(135deg, #1a0a00, #2e1a0a); }
+  .vt2 { background: linear-gradient(135deg, #0a0a1a, #0d1a2e); }
+  .video-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 32px; height: 32px; border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s;
+  }
+  .video-thumb:hover .video-play { border-color: var(--accent); }
+
+  /* ── STATS STRIP ── */
+  .stats {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 0 64px;
+  }
+  .stat-item {
+    padding: 48px 0;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px; letter-spacing: 2px;
+    color: var(--white);
+    display: block;
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-top: 8px; display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    padding: 64px;
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px;
+  }
+  .footer-brand .nav-logo { margin-bottom: 16px; }
+  .footer-desc { font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 240px; }
+  .footer-col h4 {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  .footer-col a {
+    display: block; font-size: 13px; color: var(--muted);
+    text-decoration: none; margin-bottom: 10px;
+    transition: color 0.3s, transform 0.3s;
+  }
+  .footer-col a:hover { color: var(--white); transform: translateX(4px); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 24px 64px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: rgba(244,242,238,0.2); letter-spacing: 1px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    nav { padding: 0 32px; }
+    .nav-links { gap: 24px; }
+    .hero-content { padding: 0 32px 64px; }
+    .features { padding: 56px 32px; }
+    .feature-item { padding: 32px 24px 32px 0; }
+    .feature-item:nth-child(2) { padding: 32px 24px; }
+    .feature-item:last-child { padding: 32px 0 32px 24px; }
+    .tours-grid { padding: 0 32px 72px; gap: 2px; }
+    .section-header { padding: 72px 32px 40px; }
+    .inspire-content { padding: 64px 32px; max-width: 60%; }
+    .inspire-videos { right: 32px; bottom: 40px; }
+    .stats { padding: 0 32px; }
+    footer { padding: 48px 32px; gap: 32px; }
+    .footer-bottom { padding: 20px 32px; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--black); z-index: 999;
+      align-items: center; justify-content: center; gap: 32px;
+    }
+    .nav-links.open a { font-size: 14px; }
+    .hero-title { font-size: 72px; }
+    .hero-pagination { display: none; }
+    .features { grid-template-columns: 1fr; gap: 0; }
+    .feature-item, .feature-item:nth-child(2), .feature-item:last-child {
+      padding: 32px 0; border-right: none; border-bottom: 1px solid var(--border);
+    }
+    .feature-item:last-child { border-bottom: none; }
+    .tours-grid { grid-template-columns: repeat(2, 1fr); padding: 0 24px 56px; }
+    .inspire-content { max-width: 100%; padding: 48px 24px 220px; }
+    .inspire-videos {
+      position: static; flex-direction: row;
+      padding: 0 24px 48px; gap: 8px;
+    }
+    .video-thumb { width: 140px; height: 80px; }
+    .stats { grid-template-columns: repeat(2, 1fr); padding: 0 24px; }
+    .stat-item:nth-child(2) { border-right: none; }
+    footer { grid-template-columns: 1fr 1fr; padding: 40px 24px; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-bottom { padding: 16px 24px; flex-direction: column; gap: 8px; text-align: center; }
+  }
+  @media (max-width: 480px) {
+    .hero-content { padding: 0 24px 56px; }
+    .hero-title { font-size: 56px; }
+    .features { padding: 48px 24px; }
+    .tours-grid { grid-template-columns: 1fr; gap: 2px; }
+    .inspire-title { font-size: 52px; }
+    .section-header { padding: 56px 24px 32px; }
+    footer { grid-template-columns: 1fr; }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    overflow: hidden; background: var(--accent);
+    padding: 14px 0; display: flex;
+  }
+  .marquee-track {
+    display: flex; gap: 0; white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 4px;
+    color: rgba(9,9,11,0.85); padding: 0 32px;
+    flex-shrink: 0;
+  }
+  .marquee-dot { color: rgba(9,9,11,0.4); }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo"><div class="logo-dot"></div>TRAVEL</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Tours</a></li>
+    <li><a href="#">Gallery</a></li>
+    <li><a href="#">Reviews</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div class="nav-search">&#9906;</div>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Torii Gate SVG Art (background art) -->
+  <div class="hero-art">
+    <svg width="560" height="480" viewBox="0 0 560 480" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.35;filter:sepia(0.4)">
+      <!-- Shimmer lake reflection -->
+      <rect y="340" width="560" height="140" fill="url(#lakeGrad)"/>
+      <defs>
+        <linearGradient id="lakeGrad" x1="0" y1="340" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#1a2a3a" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#09090b" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stop-color="#8B3A1A"/>
+          <stop offset="100%" stop-color="#5C1E0A"/>
+        </linearGradient>
+        <filter id="glow2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Clouds -->
+      <ellipse cx="100" cy="80" rx="80" ry="25" fill="rgba(255,255,255,0.04)"/>
+      <ellipse cx="460" cy="120" rx="60" ry="18" fill="rgba(255,255,255,0.03)"/>
+      <!-- Mountain silhouette -->
+      <polygon points="0,340 120,180 200,260 280,140 360,230 440,160 560,340" fill="#0d1a2e" opacity="0.7"/>
+      <polygon points="0,340 80,220 180,290 280,180 380,250 480,190 560,340" fill="#0a1020" opacity="0.8"/>
+      <!-- Torii gate posts -->
+      <rect x="178" y="130" width="22" height="220" fill="url(#woodGrad)" rx="2"/>
+      <rect x="360" y="130" width="22" height="220" fill="url(#woodGrad)" rx="2"/>
+      <!-- Post reflections -->
+      <rect x="178" y="340" width="22" height="80" fill="url(#woodGrad)" rx="2" opacity="0.3"/>
+      <rect x="360" y="340" width="22" height="80" fill="url(#woodGrad)" rx="2" opacity="0.3"/>
+      <!-- Top crossbeam -->
+      <rect x="140" y="118" width="280" height="18" fill="#9B3D18" rx="3"/>
+      <!-- Top beam ends curve -->
+      <ellipse cx="140" cy="127" rx="14" ry="9" fill="#8B3A1A"/>
+      <ellipse cx="420" cy="127" rx="14" ry="9" fill="#8B3A1A"/>
+      <!-- Second crossbeam -->
+      <rect x="162" y="158" width="236" height="12" fill="#8B3A1A" rx="2"/>
+      <!-- Decorative rope/shimenawa -->
+      <path d="M178 185 Q220 192 260 185 Q300 178 340 185 Q362 189 382 185" stroke="#4a3a1a" stroke-width="4" fill="none" opacity="0.8"/>
+      <!-- Shide (paper ornaments) -->
+      <polygon points="220,185 226,210 218,210" fill="rgba(255,255,255,0.6)" opacity="0.7"/>
+      <polygon points="260,185 266,208 258,208" fill="rgba(255,255,255,0.6)" opacity="0.7"/>
+      <polygon points="300,185 306,210 298,210" fill="rgba(255,255,255,0.6)" opacity="0.7"/>
+      <polygon points="340,185 346,208 338,208" fill="rgba(255,255,255,0.6)" opacity="0.7"/>
+      <!-- Sky ambient glow -->
+      <ellipse cx="280" cy="100" rx="200" ry="100" fill="rgba(180,80,30,0.06)"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">🌸 Japan Travel Experience</p>
+    <h1 class="hero-title">VISIT<br><span>TOKYO</span></h1>
+    <p class="hero-sub">Discover ancient shrines, neon-lit streets, and the timeless spirit of the Land of the Rising Sun.</p>
+    <a href="#" class="hero-cta">
+      Explore Tours <div class="cta-arrow"></div>
+    </a>
+  </div>
+
+  <div class="hero-pagination">
+    <div class="page-num">01</div>
+    <div class="page-num">02</div>
+    <div class="page-num active">03</div>
+    <div class="page-num">04</div>
+    <div class="page-num">05</div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Tokyo <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Kyoto <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Osaka <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nara <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Hiroshima <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Hakone <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nikko <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Sapporo <span class="marquee-dot">✦</span></span>
+    <!-- Duplicate for infinite scroll -->
+    <span class="marquee-item">Tokyo <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Kyoto <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Osaka <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nara <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Hiroshima <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Hakone <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nikko <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Sapporo <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feature-item reveal">
+    <svg class="feature-icon" viewBox="0 0 32 32" fill="none">
+      <path d="M16 4 L24 14 H8 Z" stroke="#e05c1a" stroke-width="1.5" fill="none"/>
+      <circle cx="16" cy="22" r="6" stroke="rgba(244,242,238,0.5)" stroke-width="1.2" fill="none"/>
+    </svg>
+    <p class="feature-text">Step into a world where ancient temples and futuristic skylines coexist in perfect harmony — every corner a story waiting to be explored.</p>
+    <a href="#" class="feature-link">Discover More →</a>
+  </div>
+  <div class="feature-item reveal reveal-delay-1">
+    <svg class="feature-icon" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="8" width="24" height="18" rx="1" stroke="rgba(244,242,238,0.5)" stroke-width="1.2" fill="none"/>
+      <path d="M11 8 V5 M21 8 V5 M4 14 H28" stroke="rgba(244,242,238,0.5)" stroke-width="1.2"/>
+      <circle cx="20" cy="22" r="3" stroke="#e05c1a" stroke-width="1.2" fill="none"/>
+    </svg>
+    <p class="feature-text">Curated itineraries crafted by expert local guides — from cherry blossom viewpoints to hidden izakayas only locals know about.</p>
+    <a href="#" class="feature-link">Book a Tour →</a>
+  </div>
+  <div class="feature-item reveal reveal-delay-2">
+    <svg class="feature-icon" viewBox="0 0 32 32" fill="none">
+      <path d="M16 4 C8 4 4 10 4 16 C4 22 10 28 16 28 C22 28 28 22 28 16" stroke="rgba(244,242,238,0.5)" stroke-width="1.2" fill="none"/>
+      <path d="M22 4 L28 4 L28 10" stroke="#e05c1a" stroke-width="1.5"/>
+      <path d="M22 10 L28 4" stroke="#e05c1a" stroke-width="1.5"/>
+    </svg>
+    <p class="feature-text">24/7 concierge support throughout your journey — ensuring every sunrise, every shrine visit, and every ryokan stay is seamless.</p>
+    <a href="#" class="feature-link">Our Services →</a>
+  </div>
+</div>
+
+<!-- TOURS SECTION -->
+<div style="background:var(--black);">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">— and get unforgettable emotions</p>
+    <h2 class="section-title">POPULAR TOURS</h2>
+  </div>
+
+  <div class="tours-grid">
+
+    <!-- Tour 1 -->
+    <div class="tour-card reveal">
+      <div class="tour-card-bg"></div>
+      <div class="tour-card-bg" style="background:
+        linear-gradient(160deg, #1a0e05 0%, #3d1f08 30%, #1a2a0e 60%, #0d0d0d 100%);"></div>
+      <!-- SVG pagoda art -->
+      <div class="tour-card-icon">
+        <svg width="100" height="140" viewBox="0 0 100 140" fill="none">
+          <rect x="43" y="10" width="14" height="80" fill="rgba(244,242,238,0.3)"/>
+          <polygon points="20,40 50,10 80,40" fill="rgba(244,242,238,0.3)"/>
+          <polygon points="25,65 50,42 75,65" fill="rgba(244,242,238,0.25)"/>
+          <polygon points="30,88 50,70 70,88" fill="rgba(244,242,238,0.2)"/>
+          <rect x="20" y="88" width="60" height="12" fill="rgba(244,242,238,0.2)"/>
+          <rect x="10" y="100" width="80" height="8" fill="rgba(244,242,238,0.15)"/>
+        </svg>
+      </div>
+      <div class="tour-card-overlay"></div>
+      <span class="tour-tag">7 Days</span>
+      <div class="tour-card-content">
+        <span class="tour-number">TOUR №1</span>
+        <span class="tour-sub">Ancient Temples</span>
+      </div>
+    </div>
+
+    <!-- Tour 2 -->
+    <div class="tour-card reveal reveal-delay-1">
+      <div class="tour-card-bg" style="background:
+        linear-gradient(160deg, #0d0d1a 0%, #1a1a3d 30%, #0d1a2e 60%, #050510 100%);"></div>
+      <div class="tour-card-icon">
+        <svg width="90" height="120" viewBox="0 0 90 120" fill="none">
+          <rect x="35" y="20" width="20" height="70" fill="rgba(244,242,238,0.3)"/>
+          <rect x="10" y="40" width="70" height="10" fill="rgba(244,242,238,0.25)" rx="1"/>
+          <rect x="15" y="60" width="60" height="8" fill="rgba(244,242,238,0.2)" rx="1"/>
+          <rect x="20" y="78" width="50" height="8" fill="rgba(244,242,238,0.2)" rx="1"/>
+          <path d="M35 20 Q45 5 55 20" fill="rgba(244,242,238,0.3)"/>
+        </svg>
+      </div>
+      <div class="tour-card-overlay"></div>
+      <span class="tour-tag">5 Days</span>
+      <div class="tour-card-content">
+        <span class="tour-number">TOUR №2</span>
+        <span class="tour-sub">Castle Districts</span>
+      </div>
+    </div>
+
+    <!-- Tour 3 -->
+    <div class="tour-card reveal reveal-delay-2">
+      <div class="tour-card-bg" style="background:
+        linear-gradient(160deg, #0a1a1a 0%, #0d3d1a 30%, #1a3d0d 60%, #050d05 100%);"></div>
+      <div class="tour-card-icon">
+        <svg width="100" height="130" viewBox="0 0 100 130" fill="none">
+          <!-- Pagoda 2 variant -->
+          <rect x="44" y="15" width="12" height="85" fill="rgba(244,242,238,0.3)"/>
+          <polygon points="15,45 50,12 85,45" fill="rgba(244,242,238,0.28)"/>
+          <polygon points="22,68 50,44 78,68" fill="rgba(244,242,238,0.22)"/>
+          <polygon points="28,90 50,70 72,90" fill="rgba(244,242,238,0.18)"/>
+          <rect x="15" y="90" width="70" height="10" fill="rgba(244,242,238,0.18)"/>
+          <!-- Cherry blossoms -->
+          <circle cx="20" cy="30" r="4" fill="rgba(255,180,200,0.4)"/>
+          <circle cx="80" cy="25" r="3" fill="rgba(255,180,200,0.3)"/>
+          <circle cx="15" cy="55" r="3" fill="rgba(255,180,200,0.35)"/>
+        </svg>
+      </div>
+      <div class="tour-card-overlay"></div>
+      <span class="tour-tag">10 Days</span>
+      <div class="tour-card-content">
+        <span class="tour-number">TOUR №3</span>
+        <span class="tour-sub">Sakura Season</span>
+      </div>
+    </div>
+
+    <!-- Tour 4 -->
+    <div class="tour-card reveal reveal-delay-3">
+      <div class="tour-card-bg" style="background:
+        linear-gradient(160deg, #1a0a0a 0%, #3d0a1a 30%, #0a0a3d 60%, #0d0505 100%);"></div>
+      <div class="tour-card-icon">
+        <svg width="90" height="120" viewBox="0 0 90 120" fill="none">
+          <!-- Torii gate icon -->
+          <rect x="25" y="35" width="10" height="70" fill="rgba(244,242,238,0.3)"/>
+          <rect x="55" y="35" width="10" height="70" fill="rgba(244,242,238,0.3)"/>
+          <rect x="12" y="28" width="66" height="10" fill="rgba(244,242,238,0.35)" rx="2"/>
+          <rect x="20" y="45" width="50" height="7" fill="rgba(244,242,238,0.25)" rx="1"/>
+          <!-- Rain/umbrella suggestion -->
+          <path d="M45 5 A20 20 0 0 1 65 25 H25 A20 20 0 0 1 45 5Z" fill="rgba(244,242,238,0.2)"/>
+          <line x1="45" y1="25" x2="45" y2="35" stroke="rgba(244,242,238,0.3)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="tour-card-overlay"></div>
+      <span class="tour-tag">6 Days</span>
+      <div class="tour-card-content">
+        <span class="tour-number">TOUR №4</span>
+        <span class="tour-sub">City Nights</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tours-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats">
+  <div class="stat-item reveal">
+    <span class="stat-num">48<span>K</span></span>
+    <span class="stat-label">Happy Travellers</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <span class="stat-num">12<span>+</span></span>
+    <span class="stat-label">Years of Experience</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <span class="stat-num">96<span>%</span></span>
+    <span class="stat-label">Satisfaction Rate</span>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <span class="stat-num">24<span>/7</span></span>
+    <span class="stat-label">Expert Support</span>
+  </div>
+</div>
+
+<!-- INSPIRE SECTION -->
+<section class="inspire">
+  <div class="inspire-stars" id="starField"></div>
+
+  <!-- Mountain SVG -->
+  <div class="inspire-mountain">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:240px;">
+      <polygon points="0,240 0,160 200,80 380,140 520,40 680,120 840,20 1000,100 1180,50 1360,140 1440,100 1440,240" fill="#09090b" opacity="0.8"/>
+      <polygon points="0,240 0,180 150,120 300,160 480,80 640,140 800,60 960,130 1140,70 1300,160 1440,120 1440,240" fill="#09090b" opacity="0.95"/>
+    </svg>
+  </div>
+
+  <div class="inspire-content reveal">
+    <h2 class="inspire-title">TRAVEL<br>AND<br><em>INSPIRE</em><br>YOUR LIFE</h2>
+    <a href="#" class="play-btn">
+      <div class="play-circle">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="none">
+          <path d="M2 1L13 8L2 15V1Z" fill="white"/>
+        </svg>
+      </div>
+      Watch Video
+    </a>
+    <p class="inspire-desc">Here you will find a video about the journey that we present to you for your viewing pleasure — inspiring, cinematic, and very moving.</p>
+  </div>
+
+  <div class="inspire-videos reveal reveal-delay-2">
+    <div class="video-thumb">
+      <div class="video-thumb-bg vt1" style="background:linear-gradient(135deg,#2e1a0a,#0d1a2e);"></div>
+      <!-- Road SVG -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.5" viewBox="0 0 180 100" fill="none">
+        <path d="M90 0 L60 100 L120 100 Z" fill="rgba(255,255,255,0.15)"/>
+        <line x1="90" y1="0" x2="90" y2="100" stroke="rgba(255,255,255,0.2)" stroke-dasharray="8 6" stroke-width="2"/>
+        <ellipse cx="90" cy="20" rx="40" ry="15" fill="rgba(255,160,30,0.2)"/>
+      </svg>
+      <div class="video-play">
+        <svg width="10" height="12" viewBox="0 0 10 12" fill="none">
+          <path d="M1 1L9 6L1 11V1Z" fill="white"/>
+        </svg>
+      </div>
+    </div>
+    <div class="video-thumb">
+      <div class="video-thumb-bg vt2" style="background:linear-gradient(135deg,#0a0a1a,#1a2e0a);"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.5" viewBox="0 0 180 100" fill="none">
+        <polygon points="90,10 30,80 150,80" fill="rgba(255,255,255,0.12)"/>
+        <polygon points="90,30 50,80 130,80" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="90" cy="12" r="20" fill="rgba(120,80,200,0.3)"/>
+      </svg>
+      <div class="video-play">
+        <svg width="10" height="12" viewBox="0 0 10 12" fill="none">
+          <path d="M1 1L9 6L1 11V1Z" fill="white"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand reveal">
+    <div class="nav-logo" style="margin-bottom:16px;"><div class="logo-dot"></div>TRAVEL</div>
+    <p class="footer-desc">Your gateway to extraordinary journeys in the Land of the Rising Sun. Crafted with care, delivered with passion.</p>
+  </div>
+  <div class="footer-col reveal reveal-delay-1">
+    <h4>Destinations</h4>
+    <a href="#">Tokyo</a>
+    <a href="#">Kyoto</a>
+    <a href="#">Osaka</a>
+    <a href="#">Hakone</a>
+    <a href="#">Nara</a>
+  </div>
+  <div class="footer-col reveal reveal-delay-2">
+    <h4>Tours</h4>
+    <a href="#">Cultural</a>
+    <a href="#">Adventure</a>
+    <a href="#">Luxury</a>
+    <a href="#">Budget</a>
+    <a href="#">Group</a>
+  </div>
+  <div class="footer-col reveal reveal-delay-3">
+    <h4>Company</h4>
+    <a href="#">About Us</a>
+    <a href="#">Reviews</a>
+    <a href="#">Blog</a>
+    <a href="#">Contact</a>
+    <a href="#">FAQ</a>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 Travel. All rights reserved.</span>
+  <span>Made with ♥ for adventurers</span>
+</div>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX=0,mouseY=0,ringX=0,ringY=0;
+document.addEventListener('mousemove',e=>{
+  mouseX=e.clientX; mouseY=e.clientY;
+  cursor.style.left=mouseX+'px'; cursor.style.top=mouseY+'px';
+});
+function animateRing(){
+  ringX += (mouseX-ringX)*0.12;
+  ringY += (mouseY-ringY)*0.12;
+  ring.style.left=ringX+'px'; ring.style.top=ringY+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a,button,.tour-card,.video-thumb,.dot,.hamburger,.nav-search').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+
+// ── NAVBAR SCROLL ──
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── HAMBURGER ──
+function toggleMenu(){
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// ── HERO PARALLAX ──
+const heroBg = document.querySelector('.hero-bg');
+window.addEventListener('scroll',()=>{
+  const s = window.scrollY;
+  if(s < window.innerHeight * 1.2){
+    heroBg.style.transform = `translateY(${s * 0.3}px)`;
+  }
+});
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:0.12});
+reveals.forEach(el=>observer.observe(el));
+
+// ── STAR FIELD ──
+const starField = document.getElementById('starField');
+for(let i=0;i<120;i++){
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random()*2+0.5;
+  s.style.cssText = `
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    width:${size}px; height:${size}px;
+    animation-delay:${Math.random()*4}s;
+    animation-duration:${2+Math.random()*4}s;
+  `;
+  starField.appendChild(s);
+}
+
+// ── COUNTER ANIMATION ──
+function animateCounter(el, end, suffix=''){
+  let start=0, duration=1800, step=Math.ceil(end/60);
+  const timer = setInterval(()=>{
+    start = Math.min(start+step, end);
+    el.innerHTML = start + '<span>' + suffix + '</span>';
+    if(start >= end) clearInterval(timer);
+  }, duration/60);
+}
+const statNums = document.querySelectorAll('.stat-num');
+const statObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el = e.target;
+      const raw = el.textContent;
+      if(raw.includes('K')){ animateCounter(el, 48, 'K'); }
+      else if(raw.includes('%')){ animateCounter(el, 96, '%'); }
+      else if(raw.includes('/7')){ animateCounter(el, 24, '/7'); }
+      else if(raw.includes('+')){ animateCounter(el, 12, '+'); }
+      statObserver.unobserve(el);
+    }
+  });
+},{threshold:0.4});
+statNums.forEach(n=>statObserver.observe(n));
+
+// ── TOUR CARD HOVER TILT ──
+document.querySelectorAll('.tour-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(600px) rotateY(${x*8}deg) rotateX(${-y*6}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform = '';
+    card.style.transition = 'transform 0.5s ease';
+  });
+  card.addEventListener('mouseenter',()=>{
+    card.style.transition = 'transform 0.1s ease';
+  });
+});
+
+// ── DOTS INTERACTION ──
+document.querySelectorAll('.dot').forEach((dot,i)=>{
+  dot.addEventListener('click',()=>{
+    document.querySelectorAll('.dot').forEach(d=>d.classList.remove('active'));
+    dot.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
