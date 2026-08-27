@@ -9,7 +9,6 @@ A clean and modern **tourism/travel website template** built with HTML. This pro
 * 🎨 Clean, modern user interface
 * 🧩 Easy to customize
 * ⚡ Lightweight HTML-based project
-* 🚀 Suitable for personal projects, portfolios, and travel businesses
 
 ## 📁 Project Structure
 
