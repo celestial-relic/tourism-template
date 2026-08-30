@@ -64,3 +64,4 @@ This project is available for personal and educational use. Modify and customize
 ---
 
 ⭐ If you like this project, consider giving the repository a star!
+Few image files might be missing
